@@ -4,22 +4,82 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Yitz890</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;800&display=swap" rel="stylesheet">
 <style>
   :root{--bg:#05060f;--surface:rgba(255,255,255,.04);--border:rgba(255,255,255,.09);
-    --text:#eef1ff;--muted:#8b93b0;--a1:#58a6ff;--a2:#a371f7;--a3:#ff6ec7;--a4:#3ef2c3}
+    --text:#eef1ff;--muted:#8b93b0;--a1:#58a6ff;--a2:#a371f7;--a3:#ff6ec7;--a4:#3ef2c3;--gh:#3FB950}
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{background:var(--bg);color:var(--text);overflow-x:hidden;font-family:"Segoe UI",-apple-system,Roboto,sans-serif;line-height:1.7}
   ::selection{background:var(--a2);color:#fff}
+  body.flipped{transform:rotate(180deg);transition:transform 1.2s}
+  body.glitching{animation:pglitch .12s steps(2) 6}
+  @keyframes pglitch{25%{transform:translateX(6px) skewX(2deg);filter:hue-rotate(90deg)}75%{transform:translateX(-6px);filter:invert(.8)}}
+
+  #progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:1500;
+    background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));box-shadow:0 0 10px var(--a2)}
+
+  #intro{position:fixed;inset:0;background:var(--bg);z-index:2000;display:flex;flex-direction:column;
+    justify-content:center;align-items:center;gap:.8rem;cursor:pointer;
+    animation:introAutoHide .8s ease 6.6s forwards}
+  @keyframes introAutoHide{to{opacity:0;visibility:hidden}}
+  #intro.skipped{animation:introAutoHide .45s ease forwards}
+  .intro-line{font-weight:900;letter-spacing:.08em;text-align:center;padding:0 1rem}
+  .il1{font-size:clamp(1.4rem,4vw,2.4rem);color:var(--muted);animation:floatdown .9s ease-out .3s both}
+  .il2{font-size:clamp(2rem,5.5vw,3.4rem);color:var(--a4);text-shadow:0 0 30px rgba(62,242,195,.5);
+    animation:floatdown .9s ease-out 1.25s both}
+  @keyframes floatdown{
+    0%{opacity:0;transform:translateY(-120vh) scale(.85)}
+    60%{opacity:1}80%{transform:translateY(8px) scale(1.03)}
+    100%{opacity:1;transform:translateY(0) scale(1)}}
+  .il3{display:flex;gap:.04em;justify-content:center;font-size:clamp(3rem,10vw,6.5rem)}
+  .letter{display:inline-block;color:var(--a2);
+    text-shadow:0 0 25px rgba(163,113,247,.55),0 0 60px rgba(88,166,255,.3);
+    animation:skyfall .95s cubic-bezier(.25,1.5,.35,1) both}
+  @keyframes skyfall{
+    0%{opacity:0;transform:translateY(-170vh) rotate(-40deg) scale(.5)}
+    55%{opacity:1;transform:translateY(0) rotate(0) scale(1)}
+    75%{transform:translateY(4%) scale(1.12,0.9)}
+    100%{opacity:1;transform:translateY(0) scale(1)}}
+  .loadbar{width:min(320px,60vw);height:4px;border-radius:99px;background:rgba(255,255,255,.08);
+    margin-top:1.6rem;overflow:hidden;opacity:0;animation:fadein .5s 3.4s both}
+  .loadbar div{height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));
+    animation:loadup 2.4s cubic-bezier(.3,.8,.3,1) 3.5s forwards}
+  @keyframes loadup{to{width:100%}}
+  .intro-hint{position:absolute;bottom:2rem;color:var(--muted);font-size:.8rem;opacity:0;animation:fadein 1s 1.2s both}
+  @keyframes fadein{to{opacity:.6}}
+  #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:1999}
+  #flash.boom{animation:flashanim .5s ease-out}
+  @keyframes flashanim{0%{opacity:.55}100%{opacity:0}}
+  #shock{position:fixed;left:50%;top:50%;border:3px solid var(--a2);border-radius:50%;
+    transform:translate(-50%,-50%);pointer-events:none;z-index:1998;opacity:0}
+  #shock.boom{animation:shockanim .8s ease-out}
+  @keyframes shockanim{0%{width:0;height:0;opacity:.9}100%{width:160vmax;height:160vmax;opacity:0}}
+  body.landshake{animation:shake .5s}
+  #bigclock{position:fixed;inset:0;display:none;place-items:center;z-index:1800;pointer-events:none;
+    font-family:"JetBrains Mono",monospace;font-size:clamp(3rem,12vw,8rem);color:var(--a4);text-shadow:0 0 40px rgba(62,242,195,.6)}
+
+  #crt{position:fixed;inset:0;pointer-events:none;z-index:1400;display:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
+  body.crt-on #crt{display:block}
+
   canvas.fx{position:fixed;inset:0;pointer-events:none;z-index:0}
   #trail{z-index:2}#matrix{z-index:999;display:none}
-  .orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.22;z-index:0;pointer-events:none;animation:drift 18s ease-in-out infinite alternate}
+  #glow{position:fixed;width:500px;height:500px;border-radius:50%;pointer-events:none;z-index:0;
+    background:radial-gradient(circle,rgba(163,113,247,.13),transparent 65%);transform:translate(-50%,-50%)}
+  .orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.25;z-index:0;cursor:pointer;animation:drift 18s ease-in-out infinite alternate}
   .o1{width:420px;height:420px;background:var(--a1);top:-120px;left:-100px}
   .o2{width:380px;height:380px;background:var(--a2);bottom:-100px;right:-80px;animation-delay:-6s}
   .o3{width:300px;height:300px;background:var(--a3);top:40%;left:60%;animation-delay:-12s}
   @keyframes drift{to{transform:translate(60px,-40px) scale(1.15)}}
-  main{position:relative;z-index:1}
+  main{position:relative;z-index:1;transition:transform .8s}
+  main.tiny{transform:scale(.7)}
   a{color:var(--a1);text-decoration:none}
+  .ripple{position:fixed;border:2px solid var(--a2);border-radius:50%;pointer-events:none;z-index:997;animation:rip .6s ease-out forwards}
+  @keyframes rip{from{width:0;height:0;opacity:.9}to{width:120px;height:120px;opacity:0}}
+  .walker{position:fixed;bottom:8px;font-size:34px;z-index:4;transition:left 6s linear;pointer-events:none}
+  .flyer{position:fixed;font-size:38px;z-index:4;transition:left 4s linear;pointer-events:none}
 
   .hero{text-align:center;padding:7rem 1.5rem 5rem}
   .avatar-wrap{position:relative;display:inline-block;margin-bottom:1.6rem}
@@ -34,28 +94,34 @@
   @keyframes rs{to{transform:rotate(360deg)}}
   .hero h1{font-size:clamp(2.4rem,6vw,4.2rem);letter-spacing:-.03em;min-height:1.2em;
     background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3),var(--a4),var(--a1));background-size:300% 100%;
-    -webkit-background-clip:text;background-clip:text;color:transparent;animation:gm 8s linear infinite;cursor:default}
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+    animation:gm 8s linear infinite;cursor:default}
+  .hero h1:hover{animation:gm 1.2s linear infinite,flick .3s steps(2) infinite}
+  @keyframes flick{50%{opacity:.75;transform:translateX(1px)}}
   @keyframes gm{to{background-position:300% 0}}
-  .role{color:var(--a4);font-weight:600;letter-spacing:.25em;text-transform:uppercase;font-size:.85rem;margin-top:.4rem}
-  .tagline{color:var(--muted);font-size:1.25rem;max-width:660px;margin:.8rem auto 0;min-height:1.7em}
-  .cursor{display:inline-block;width:2px;height:1.1em;background:var(--a1);vertical-align:text-bottom;animation:blink 1s step-end infinite}
+  /* README-style typing banner */
+  .typebanner{font-family:"JetBrains Mono",monospace;font-weight:800;color:var(--gh);
+    font-size:clamp(1.1rem,3vw,1.5rem);letter-spacing:.02em;margin-top:.9rem;min-height:1.8em;
+    text-shadow:0 0 18px rgba(63,185,80,.45)}
+  .typebanner::after{content:"▌";animation:blink 1s step-end infinite;color:var(--gh)}
+  .tagline{font-family:"JetBrains Mono",monospace;color:var(--muted);font-size:1.05rem;max-width:680px;
+    margin:.7rem auto 0;min-height:1.8em}
+  .tagline::after{content:"▌";animation:blink 1s step-end infinite;color:var(--a1)}
   @keyframes blink{50%{opacity:0}}
   .btn-row{margin-top:2.4rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
   .btn{padding:.75rem 1.9rem;border-radius:12px;font-weight:600;display:inline-block;transition:transform .2s,box-shadow .2s}
-  .btn:hover{transform:translateY(-3px);text-decoration:none}
+  .btn:hover{transform:translateY(-3px) scale(1.03);text-decoration:none}
   .btn-primary{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;box-shadow:0 6px 25px rgba(88,166,255,.35)}
   .btn-outline{border:1px solid var(--border);color:var(--text);background:var(--surface);backdrop-filter:blur(8px)}
 
   section{max-width:1050px;margin:0 auto;padding:4.5rem 1.5rem}
   section h2{font-size:2rem;margin-bottom:2.2rem;display:flex;align-items:center;gap:.8rem}
   section h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
-
   .stats{display:flex;justify-content:center;gap:1.2rem;padding:2rem 1.5rem;flex-wrap:wrap;max-width:860px;margin:0 auto}
   .stat{text-align:center;padding:1.2rem 2rem;border-radius:16px;background:var(--surface);border:1px solid var(--border);backdrop-filter:blur(12px);cursor:pointer;user-select:none;transition:transform .2s,border-color .2s}
   .stat:hover{transform:translateY(-4px);border-color:var(--a1)}
-  .stat .num{font-size:1.9rem;font-weight:800;background:linear-gradient(135deg,var(--a1),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat .num{font-size:1.9rem;font-weight:800;background:linear-gradient(135deg,var(--a1),var(--a3));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
   .stat .label{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.12em}
-
   .about-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:2rem}
   @media(max-width:760px){.about-grid{grid-template-columns:1fr}}
   .glass{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.8rem;backdrop-filter:blur(12px)}
@@ -64,12 +130,10 @@
   .facts{list-style:none}
   .facts li{padding:.55rem 0;border-bottom:1px solid var(--border);color:var(--muted);font-size:.95rem;display:flex;gap:.6rem}
   .facts li:last-child{border:none}
-
   .skill{margin-bottom:1.3rem;cursor:pointer}
   .skill .row{display:flex;justify-content:space-between;font-size:.92rem;margin-bottom:.4rem;color:var(--muted)}
   .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
   .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
-
   .timeline{position:relative;padding-left:2rem;border-left:2px solid var(--border)}
   .tl-item{position:relative;margin-bottom:2rem;opacity:0;translate:0 20px}
   .tl-item.revealed{opacity:1;translate:0 0;transition:.6s}
@@ -78,7 +142,6 @@
   .tl-item .when{color:var(--a4);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase}
   .tl-item h3{font-size:1.1rem;margin:.15rem 0}
   .tl-item p{color:var(--muted);font-size:.95rem}
-
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.3rem;perspective:1000px}
   .card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;
     display:flex;flex-direction:column;backdrop-filter:blur(12px);color:inherit;overflow:hidden;
@@ -86,24 +149,32 @@
   .card.revealed{opacity:1;translate:0 0;transition:opacity .6s,translate .6s,border-color .25s}
   .card::before{content:"";position:absolute;inset:0;border-radius:16px;opacity:0;pointer-events:none;
     background:radial-gradient(350px circle at var(--mx,50%) var(--my,50%),rgba(163,113,247,.16),transparent 65%);transition:opacity .3s}
-  .card:hover{border-color:rgba(163,113,247,.5)}.card:hover::before{opacity:1}
+  .card::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;pointer-events:none;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.06),transparent);transform:skewX(-20deg);transition:left .6s}
+  .card:hover{border-color:rgba(163,113,247,.5)}.card:hover::before{opacity:1}.card:hover::after{left:130%}
   .card h3{font-size:1.1rem;margin-bottom:.5rem}
   .card p{color:var(--muted);font-size:.92rem;flex:1;margin-bottom:1.1rem}
   .card .meta{display:flex;gap:1.1rem;font-size:.82rem;color:var(--muted)}
   .lang-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px}
   .loading{color:var(--muted);text-align:center;padding:2rem;grid-column:1/-1}
 
-  /* ==== Docked terminal ==== */
   #dock{position:relative;z-index:1;max-width:1050px;margin:0 auto;padding:0 1.5rem 4rem}
   #terminal{border:1px solid var(--a4);border-radius:14px;background:rgba(5,8,15,.97);
-    box-shadow:0 0 60px rgba(62,242,195,.15);font-family:"Cascadia Code",Consolas,monospace;font-size:.92rem;
-    display:flex;flex-direction:column;height:340px}
-  #terminal .bar{padding:.55rem 1rem;border-bottom:1px solid rgba(62,242,195,.25);color:var(--a4);
-    display:flex;align-items:center;gap:.5rem}
-  .tdot{width:11px;height:11px;border-radius:50%}
-  #terminal .body{flex:1;overflow:auto;padding:1rem;color:var(--a4);white-space:pre-wrap}
-  #terminal .body .dim{color:rgba(62,242,195,.5)}
-  #terminal input{background:none;border:none;outline:none;color:var(--a4);font:inherit;padding:.6rem 1rem;border-top:1px solid rgba(62,242,195,.2)}
+    box-shadow:0 0 60px rgba(62,242,195,.15);font-family:"JetBrains Mono",Consolas,monospace;font-size:.9rem;
+    display:flex;flex-direction:column;height:360px}
+  #terminal .tbar{padding:.55rem 1rem;border-bottom:1px solid rgba(62,242,195,.25);color:var(--a4);display:flex;align-items:center;gap:.5rem}
+  .tdot{width:11px;height:11px;border-radius:50%;cursor:pointer;transition:transform .15s;flex:none}
+  .tdot:hover{transform:scale(1.3)}
+  .eq{display:none;gap:3px;align-items:flex-end;height:14px;margin-left:auto}
+  .eq.on{display:flex}
+  .eq span{width:3px;background:var(--a4);border-radius:2px;animation:eqb .7s ease-in-out infinite}
+  .eq span:nth-child(1){height:6px}.eq span:nth-child(2){height:12px;animation-delay:.15s}
+  .eq span:nth-child(3){height:8px;animation-delay:.3s}.eq span:nth-child(4){height:13px;animation-delay:.45s}
+  .eq span:nth-child(5){height:7px;animation-delay:.6s}
+  @keyframes eqb{50%{transform:scaleY(.35)}}
+  #tbody{flex:1;overflow-y:auto;padding:1rem;color:var(--a4);white-space:pre-wrap;word-break:break-word}
+  #tbody .dim{color:rgba(62,242,195,.5)}
+  #tinput{background:none;border:none;outline:none;color:var(--a4);font:inherit;padding:.6rem 1rem;border-top:1px solid rgba(62,242,195,.2);width:100%}
 
   footer{text-align:center;padding:3rem 1.5rem;color:var(--muted);border-top:1px solid var(--border);font-size:.9rem;position:relative;z-index:1}
   .socials{display:flex;gap:1.4rem;justify-content:center;margin-bottom:1.2rem;font-size:1.05rem}
@@ -114,6 +185,8 @@
   .coin{position:fixed;font-size:20px;z-index:3;cursor:pointer;user-select:none;animation:bob 2s ease-in-out infinite}
   @keyframes bob{50%{transform:translateY(-8px)}}
   #wanderer{position:fixed;font-size:26px;z-index:3;cursor:pointer;user-select:none;display:none;transition:left 1.2s ease,top 1.2s ease}
+  #vimnote{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.85);color:#3ef2c3;
+    font-family:monospace;padding:.5rem 1.2rem;border-radius:8px;z-index:1001;display:none}
   .confetti{position:fixed;top:-30px;font-size:24px;z-index:998;pointer-events:none;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
   body.party{animation:hue 5s linear infinite}
@@ -124,23 +197,50 @@
 </head>
 <body>
 
+<div id="progress"></div>
+
+<div id="intro">
+  <div class="intro-line il1">Welcome</div>
+  <div class="intro-line il2">TO</div>
+  <div class="intro-line il3">
+    <span class="letter" style="animation-delay:2.20s">Y</span><span class="letter" style="animation-delay:2.30s">I</span><span class="letter" style="animation-delay:2.40s">T</span><span class="letter" style="animation-delay:2.50s">Z</span><span class="letter" style="animation-delay:2.60s">8</span><span class="letter" style="animation-delay:2.70s">9</span><span class="letter" style="animation-delay:2.80s">0</span>
+  </div>
+  <div class="loadbar"><div></div></div>
+  <div class="intro-hint">click anywhere to skip</div>
+</div>
+<div id="flash"></div>
+<div id="shock"></div>
+<div id="crt"></div>
+<div id="bigclock"></div>
+
+<script>
+(function(){
+  var intro=document.getElementById("intro");
+  function skip(){if(intro)intro.classList.add("skipped")}
+  document.addEventListener("pointerdown",skip,true);
+  document.addEventListener("keydown",skip,true);
+})();
+</script>
+
 <canvas class="fx" id="stars"></canvas>
 <canvas class="fx" id="trail"></canvas>
 <canvas class="fx" id="matrix"></canvas>
+<div id="glow"></div>
 <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
 <div id="coin-hud">🪙 <span id="coins">0</span></div>
+<div id="vimnote">-- INSERT -- (try :q! in the terminal)</div>
 
-<main>
+<main id="main">
 <header class="hero">
   <div class="avatar-wrap">
     <div class="ring"></div><div class="ring r2"></div>
-    <img id="avatar" class="avatar" src="https://github.com/Yitz890.png" alt="avatar">
+    <img id="avatar" class="avatar" src="https://github.com/Yitz890.png" alt="avatar" draggable="false">
   </div>
   <h1 id="name">YITZ890</h1>
-  <div class="role">Android APKs · Web Automation · Python Tools</div>
-  <p class="tagline"><span id="bio"></span><span class="cursor"></span></p>
+  <div class="typebanner" id="typebanner"></div>
+  <p class="tagline" id="bio"></p>
   <div class="btn-row">
-    <a class="btn btn-primary" href="https://github.com/Yitz890" target="_blank">GitHub Profile →</a>
+    <a class="btn btn-primary" id="ghbtn" href="https://github.com/Yitz890" target="_blank">GitHub Profile →</a>
     <a class="btn btn-outline" href="#about">About Me</a>
     <a class="btn btn-outline" href="#dock">Open Terminal</a>
   </div>
@@ -157,24 +257,23 @@
   <h2>👋 About Me</h2>
   <div class="about-grid">
     <div class="glass about-text">
-      <p>Hey! I'm <strong>Yitz</strong> — a developer who builds things across three worlds:
-      <strong>Kotlin APKs</strong> for Android, <strong>JavaScript web automation</strong> for Windows,
-      and <strong>Python tools</strong> that just make life easier.</p>
-      <p>On the Android side, I design and ship Kotlin apps as APKs — taking an idea from a blank
-      project all the way to an installable build. On Windows, I write JS-based automation that drives
-      the browser: scraping, workflows, bots, anything that saves time. And when I need a quick utility,
-      I fire up Python and build a small, clean tool that does one job well.</p>
-      <p>The common thread? I like <strong>automating the boring stuff</strong> and shipping things
-      that actually work. When I'm not coding, I'm probably hiding Easter eggs in websites. 🥚</p>
+      <p>Hey! I'm <strong>Yitz</strong> — a <strong>Kotlin developer</strong> and Android tweaker.
+      I build <strong>APKs</strong>, <strong>JavaScript web automation</strong> for Windows, and
+      lightweight <strong>Python tools</strong> that just make life easier.</p>
+      <p>I'm the creator of <strong>Windows Web Filter</strong> — no account, no subscription,
+      no outside service. I also build for the unusual: my Android work is designed with devices like the
+      <strong>TCL Flip 2 &amp; keypad devices</strong> in mind, including <strong>Android MDM</strong> tooling.</p>
+      <p>The common thread? I like <strong>automating the boring stuff</strong>, tweaking what others
+      leave default, and shipping things that actually work — all from my Ubuntu machine.</p>
     </div>
     <div class="glass">
       <ul class="facts">
-        <li>🤖 <span>Kotlin → Android APKs</span></li>
-        <li>🌐 <span>JS → web automation for Windows</span></li>
-        <li>🐍 <span>Python → simple, sharp tools</span></li>
-        <li>⚙️ <span>OS of choice: Windows</span></li>
-        <li>🎯 <span>Mission: automate everything</span></li>
-        <li>🥚 <span>This site hides 20+ secrets…</span></li>
+        <li>🤖 <span>Kotlin → Android APKs &amp; MDM</span></li>
+        <li>🌐 <span>Creator of Windows Web Filter</span></li>
+        <li>📟 <span>TCL Flip 2 &amp; keypad friendly</span></li>
+        <li>💬 <span>GroupMe power user</span></li>
+        <li>🐧 <span>Main OS: Ubuntu</span></li>
+        <li>📧 <span>890yitz@gmail.com</span></li>
       </ul>
     </div>
   </div>
@@ -183,10 +282,10 @@
 <section id="skills">
   <h2>🛠️ My Stack</h2>
   <div class="glass">
-    <div class="skill"><div class="row"><span>🤖 Kotlin (Android / APKs)</span><span>90%</span></div><div class="bar"><div class="fill" data-w="90"></div></div></div>
+    <div class="skill"><div class="row"><span>🤖 Kotlin (APKs / MDM / tweakes)</span><span>92%</span></div><div class="bar"><div class="fill" data-w="92"></div></div></div>
     <div class="skill"><div class="row"><span>🌐 JavaScript (web automation)</span><span>88%</span></div><div class="bar"><div class="fill" data-w="88"></div></div></div>
-    <div class="skill"><div class="row"><span>🐍 Python (tools & scripts)</span><span>85%</span></div><div class="bar"><div class="fill" data-w="85"></div></div></div>
-    <div class="skill"><div class="row"><span>🪟 Windows automation</span><span>80%</span></div><div class="bar"><div class="fill" data-w="80"></div></div></div>
+    <div class="skill"><div class="row"><span>🐍 Python (lightweight tools)</span><span>85%</span></div><div class="bar"><div class="fill" data-w="85"></div></div></div>
+    <div class="skill"><div class="row"><span>🐧 Linux (Ubuntu)</span><span>82%</span></div><div class="bar"><div class="fill" data-w="82"></div></div></div>
     <div class="skill"><div class="row"><span>🧩 Git / GitHub</span><span>78%</span></div><div class="bar"><div class="fill" data-w="78"></div></div></div>
   </div>
 </section>
@@ -195,277 +294,597 @@
   <h2>🚀 My Journey</h2>
   <div class="timeline">
     <div class="tl-item"><div class="when">Chapter 1</div><h3>First lines of code</h3><p>Started with curiosity — "what happens if I run this?" — and never looked back.</p></div>
-    <div class="tl-item"><div class="when">Chapter 2</div><h3>Fell in love with automation</h3><p>Realized scripts could do the boring work for me. JavaScript + Windows became my automation playground.</p></div>
-    <div class="tl-item"><div class="when">Chapter 3</div><h3>Went mobile with Kotlin</h3><p>Started building Android apps and shipping real APKs — full projects from idea to installable build.</p></div>
-    <div class="tl-item"><div class="when">Today</div><h3>Building across the stack</h3><p>Kotlin APKs, JS automation, Python tools. Check the repos below — or open the terminal. 👇</p></div>
+    <div class="tl-item"><div class="when">Chapter 2</div><h3>Windows Web Filter</h3><p>Built a filter with no account, no subscription, no outside service. JS automation became my playground.</p></div>
+    <div class="tl-item"><div class="when">Chapter 3</div><h3>Went mobile with Kotlin</h3><p>APKs, Android tweaking, MDM — even designing for keypad devices like the TCL Flip 2.</p></div>
+    <div class="tl-item"><div class="when">Today</div><h3>Building from my Ubuntu machine</h3><p>Kotlin APKs, JS automation, Python tools. Check the repos below — or use the terminal. 👇</p></div>
   </div>
 </section>
 
 <section id="projects">
   <h2>⚡ Projects</h2>
-  <div class="grid" id="repo-grid"><p class="loading">Loading…</p></div>
+  <div class="grid" id="repo-grid"><p class="loading">Loading repositories…</p></div>
 </section>
 </main>
 
-<!-- ========== Docked terminal ========== -->
 <div id="dock">
   <div id="terminal">
-    <div class="bar">
-      <span class="tdot" style="background:#ff5f57"></span>
-      <span class="tdot" style="background:#febc2e"></span>
-      <span class="tdot" style="background:#28c840"></span>
-      <span style="margin-left:.5rem">yitz890@windows:~</span>
+    <div class="tbar">
+      <span class="tdot" style="background:#ff5f57" id="td-red"></span>
+      <span class="tdot" style="background:#febc2e" id="td-yellow"></span>
+      <span class="tdot" style="background:#28c840" id="td-green"></span>
+      <span style="margin-left:.5rem">yitz890@ubuntu:~</span>
+      <div class="eq" id="eq"><span></span><span></span><span></span><span></span><span></span></div>
     </div>
-    <div class="body" id="t-body"></div>
-    <input id="t-input" placeholder="type 'help' and press enter…" autocomplete="off">
+    <div id="tbody"></div>
+    <input id="tinput" placeholder="type 'help' and press enter…" autocomplete="off">
   </div>
 </div>
 
 <footer>
   <div class="socials">
     <a href="https://github.com/Yitz890" target="_blank">🐙 GitHub</a>
-    <a href="mailto:you@example.com">✉️ Email</a>
+    <a href="mailto:890yitz@gmail.com">✉️ 890yitz@gmail.com</a>
   </div>
-  © 2026 · <a href="https://github.com/Yitz890">github.com/Yitz890</a><span class="secret-dot"></span>
+  © <span id="year">2026</span> · <a href="https://github.com/Yitz890">github.com/Yitz890</a><span class="secret-dot"></span>
 </footer>
 
 <div id="wanderer">🐤</div>
 
 <script>
-const USER="Yitz890";
-const LANG_COLORS={JavaScript:"#f1e05a",TypeScript:"#3178c6",Python:"#3572A5",Kotlin:"#A97BFF",Java:"#b07219","C++":"#f34b7d",C:"#555555","C#":"#178600",Go:"#00ADD8",Rust:"#dea584",HTML:"#e34c26",CSS:"#563d7c",Shell:"#89e051"};
-const HIDDEN=[/^yitz890$/i,/docas/i,/group[\s_-]?docs?/i];
-const isHidden=n=>HIDDEN.some(r=>r.test(n));
+(function(){
+"use strict";
+var USER="Yitz890",T0=Date.now();
+var LANG_COLORS={JavaScript:"#f1e05a",TypeScript:"#3178c6",Python:"#3572A5",Kotlin:"#A97BFF",Java:"#b07219","C++":"#f34b7d",C:"#555555","C#":"#178600",Go:"#00ADD8",Rust:"#dea584",HTML:"#e34c26",CSS:"#563d7c",Shell:"#89e051"};
+var HIDDEN=[/^yitz890$/i,/docas/i,/group[\s_-]?docs?/i];
+function isHidden(n){for(var i=0;i<HIDDEN.length;i++){if(HIDDEN[i].test(n))return true}return false}
+function $(id){return document.getElementById(id)}
 
-/* Starfield + shooting stars */
-const cv=document.getElementById("stars"),ctx=cv.getContext("2d");
-let stars=[],shoot=null;
-function resize(){cv.width=innerWidth;cv.height=innerHeight;
-  stars=Array.from({length:150},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.4+.3,s:Math.random()*.35+.08,tw:Math.random()*7}));}
+function confetti(n,em){
+  em=em||["✨","⭐","💜","🎉","🌟","🐤"];
+  for(var i=0;i<n;i++){(function(){
+    var el=document.createElement("div");el.className="confetti";
+    el.textContent=em[Math.floor(Math.random()*em.length)];
+    el.style.left=(Math.random()*100)+"vw";
+    el.style.animationDuration=(2+Math.random()*3)+"s";
+    document.body.appendChild(el);
+    setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},5500);
+  })();}
+}
+function coffeeRain(){confetti(30,["☕","☕","🍵","☕"])}
+function spawnWalker(emoji){
+  var w=document.createElement("div");w.className="walker";w.textContent=emoji;
+  w.style.left="-60px";document.body.appendChild(w);
+  requestAnimationFrame(function(){w.style.left="105vw"});
+  setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w)},6500);
+}
+function spawnFlyer(emoji){
+  var f=document.createElement("div");f.className="flyer";f.textContent=emoji;
+  f.style.left="-70px";f.style.top=(Math.random()*60+10)+"vh";document.body.appendChild(f);
+  requestAnimationFrame(function(){f.style.left="105vw"});
+  setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f)},4500);
+}
+function glitchPage(){document.body.classList.add("glitching");
+  setTimeout(function(){document.body.classList.remove("glitching")},800)}
+function showClock(){var c=$("bigclock"),d=new Date();
+  c.textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2);
+  c.style.display="grid";setTimeout(function(){c.style.display="none"},3000)}
+
+/* ===== README-style cycling typewriter ===== */
+function typeLoop(el,arr,speed,hold){
+  var li=0,ci=0,del=false;
+  (function tick(){
+    var word=arr[li];
+    if(!del){
+      ci++;el.textContent=word.slice(0,ci);
+      if(ci>=word.length){del=true;setTimeout(tick,hold);return}
+      setTimeout(tick,speed);
+    }else{
+      ci--;el.textContent=word.slice(0,ci);
+      if(ci<=0){del=false;li=(li+1)%arr.length;setTimeout(tick,400);return}
+      setTimeout(tick,speed/2);
+    }
+  })();
+}
+typeLoop($("typebanner"),
+  ["Kotlin Developer","Android Tweaker","GroupMe Expert","github.com/yitz890","Windows Web Filter","Android MDM"],
+  85,1400);
+typeLoop($("bio"),
+  ["Hi, I'm Yitz","Creator of Windows-Web-Filter","No account. No subscription. No outside service.","Building Kotlin APKs & lightweight Python tools","Designed for the TCL Flip 2 & keypad devices"],
+  45,2000);
+
+/* ===== DRAMATIC SCORE (Web Audio) ===== */
+var AC=null,audioStarted=false;
+function playScore(){
+  if(audioStarted)return;audioStarted=true;
+  try{
+    var Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    AC=new Ctx();if(AC.resume)AC.resume();
+    $("eq").classList.add("on");
+    var master=AC.createGain();master.gain.value=.3;
+    var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2800;
+    master.connect(lp);lp.connect(AC.destination);
+    var now=AC.currentTime+.05,i;
+    // deep drone (rising tension)
+    [55,55.6,110,110.8].forEach(function(f){
+      var o=AC.createOscillator(),g=AC.createGain();
+      o.type="sawtooth";o.frequency.value=f;
+      g.gain.setValueAtTime(0,now);
+      g.gain.linearRampToValueAtTime(.09,now+3.2);
+      g.gain.linearRampToValueAtTime(.13,now+3.6);
+      g.gain.linearRampToValueAtTime(.05,now+6.2);
+      o.connect(g);g.connect(master);o.start(now);o.stop(now+6.3);});
+    // timpani hits
+    [0,1.15,2.3].forEach(function(t){
+      var o=AC.createOscillator(),g=AC.createGain();
+      o.type="sine";o.frequency.setValueAtTime(90,now+t);
+      o.frequency.exponentialRampToValueAtTime(40,now+t+.35);
+      g.gain.setValueAtTime(.5,now+t);g.gain.exponentialRampToValueAtTime(.01,now+t+.4);
+      o.connect(g);g.connect(master);o.start(now+t);o.stop(now+t+.45);});
+    // rising string run into the drop
+    var run=[220,261.63,329.63,440,493.88,523.25,587.33,659.25];
+    run.forEach(function(f,idx){
+      var o=AC.createOscillator(),g=AC.createGain();
+      o.type="sawtooth";o.frequency.value=f;
+      var t=now+1.4+idx*.25;
+      g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.008,t+.22);
+      o.connect(g);g.connect(master);o.start(t);o.stop(t+.25);});
+    // IMPACT chord at the moment the name lands (~3.45s)
+    var hit=now+3.4;
+    [110,220,261.63,329.63,440,523.25].forEach(function(f){
+      var o=AC.createOscillator(),g=AC.createGain();
+      o.type="sawtooth";o.frequency.value=f;
+      g.gain.setValueAtTime(.12,hit);g.gain.exponentialRampToValueAtTime(.01,hit+2);
+      o.connect(g);g.connect(master);o.start(hit);o.stop(hit+2.1);});
+    var bo=AC.createOscillator(),bg=AC.createGain();
+    bo.type="sine";bo.frequency.setValueAtTime(180,hit);
+    bo.frequency.exponentialRampToValueAtTime(32,hit+.6);
+    bg.gain.setValueAtTime(.6,hit);bg.gain.exponentialRampToValueAtTime(.01,hit+.7);
+    bo.connect(bg);bg.connect(master);bo.start(hit);bo.stop(hit+.75);
+    // crash noise
+    var buf=AC.createBuffer(1,AC.sampleRate*1.2,AC.sampleRate),d=buf.getChannelData(0);
+    for(i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+    var ns=AC.createBufferSource();ns.buffer=buf;
+    var ng=AC.createGain();ng.gain.setValueAtTime(.22,hit);ng.gain.exponentialRampToValueAtTime(.01,hit+1.1);
+    ns.connect(ng);ng.connect(master);ns.start(hit);
+    setTimeout(function(){$("eq").classList.remove("on")},6400);
+  }catch(e){audioStarted=false}
+}
+function playBoom(){
+  try{
+    if(!AC||AC.state!=="running")return;
+    var t=AC.currentTime;
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type="sine";o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(35,t+.5);
+    g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.01,t+.6);
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.65);
+  }catch(e){}
+}
+document.addEventListener("pointerdown",function(){playScore()});
+document.addEventListener("keydown",function(){playScore()});
+
+/* impact */
+var impacted=false;
+function impact(){
+  if(impacted)return;impacted=true;
+  try{
+    $("flash").classList.add("boom");$("shock").classList.add("boom");
+    document.body.classList.add("landshake");
+    setTimeout(function(){document.body.classList.remove("landshake")},550);
+    confetti(50);playBoom();
+  }catch(e){}
+}
+setTimeout(impact,3650);
+
+/* scroll progress + bottom egg */
+var bottomDone=false;
+addEventListener("scroll",function(){
+  var h=document.documentElement;
+  var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+  $("progress").style.width=(p*100)+"%";
+  if(p>.98&&!bottomDone){bottomDone=true;confetti(30);addCoin(2)}
+});
+
+/* starfield */
+var cv=$("stars"),ctx=cv.getContext("2d"),stars=[],shoot=null;
+function resize(){cv.width=innerWidth;cv.height=innerHeight;stars=[];
+  for(var i=0;i<150;i++)stars.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.4+.3,s:Math.random()*.35+.08,tw:Math.random()*7});}
 resize();addEventListener("resize",resize);
-(function draw(t){ctx.clearRect(0,0,cv.width,cv.height);
-  for(const st of stars){st.y-=st.s;if(st.y<-5){st.y=cv.height+5;st.x=Math.random()*cv.width}
+(function draw(t){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  for(var i=0;i<stars.length;i++){var st=stars[i];st.y-=st.s;
+    if(st.y<-5){st.y=cv.height+5;st.x=Math.random()*cv.width}
     ctx.beginPath();ctx.arc(st.x,st.y,st.r,0,7);
-    ctx.fillStyle=`rgba(180,200,255,${.4+.6*Math.abs(Math.sin(t/900+st.tw))})`;ctx.fill();}
+    ctx.fillStyle="rgba(180,200,255,"+(.4+.6*Math.abs(Math.sin(t/900+st.tw)))+")";ctx.fill();}
   if(!shoot&&Math.random()<.003)shoot={x:Math.random()*cv.width,y:0,vx:-7,vy:5,life:60};
   if(shoot){shoot.x+=shoot.vx;shoot.y+=shoot.vy;shoot.life--;
     ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(shoot.x,shoot.y);ctx.lineTo(shoot.x+30,shoot.y-22);ctx.stroke();
     if(shoot.life<=0)shoot=null;}
-  requestAnimationFrame(draw)})(0);
-addEventListener("click",e=>{if(shoot&&Math.hypot(e.clientX-shoot.x,e.clientY-shoot.y)<60){shoot=null;confetti(40);addCoin(3)}});
+  requestAnimationFrame(draw);
+})(0);
 
-/* Sparkle trail */
-const tc=document.getElementById("trail"),tx=tc.getContext("2d");
+/* trail + glow + ripple */
+var tc=$("trail"),tx=tc.getContext("2d");
 function tr(){tc.width=innerWidth;tc.height=innerHeight}tr();addEventListener("resize",tr);
-let sparks=[];
-addEventListener("mousemove",e=>{if(Math.random()<.4)sparks.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.4,l:30,c:Math.random()<.5?"#a371f7":"#58a6ff"})});
-(function tdraw(){tx.clearRect(0,0,tc.width,tc.height);
-  sparks=sparks.filter(s=>s.l-->0);
-  for(const s of sparks){s.x+=s.vx;s.y+=s.vy;tx.globalAlpha=s.l/30;
-    tx.fillStyle=s.c;tx.beginPath();tx.arc(s.x,s.y,2,0,7);tx.fill();}
-  tx.globalAlpha=1;requestAnimationFrame(tdraw)})();
+var sparks=[];
+var glowEl=$("glow"),gx=innerWidth/2,gy=innerHeight/2,mxm=innerWidth/2,mym=innerHeight/2;
+addEventListener("mousemove",function(e){
+  mxm=e.clientX;mym=e.clientY;
+  if(Math.random()<.4)sparks.push({x:e.clientX,y:e.clientY,vx:(Math.random()-.5)*1.4,vy:(Math.random()-.5)*1.4,l:30,c:Math.random()<.5?"#a371f7":"#58a6ff"});
+  var orbs=document.querySelectorAll(".orb");
+  for(var i=0;i<orbs.length;i++){var f=(i+1)*8;
+    orbs[i].style.marginLeft=((e.clientX/innerWidth-.5)*f)+"px";
+    orbs[i].style.marginTop=((e.clientY/innerHeight-.5)*f)+"px";}
+});
+addEventListener("click",function(e){
+  if(shoot&&Math.hypot(e.clientX-shoot.x,e.clientY-shoot.y)<60){shoot=null;confetti(40);addCoin(3);return}
+  var r=document.createElement("div");r.className="ripple";
+  r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";r.style.transform="translate(-50%,-50%)";
+  document.body.appendChild(r);setTimeout(function(){if(r.parentNode)r.parentNode.removeChild(r)},650);
+});
+(function tdraw(){
+  gx+=(mxm-gx)*.08;gy+=(mym-gy)*.08;
+  glowEl.style.left=gx+"px";glowEl.style.top=gy+"px";
+  tx.clearRect(0,0,tc.width,tc.height);
+  var next=[];
+  for(var i=0;i<sparks.length;i++){var s=sparks[i];s.l--;
+    if(s.l>0){s.x+=s.vx;s.y+=s.vy;tx.globalAlpha=s.l/30;
+      tx.fillStyle=s.c;tx.beginPath();tx.arc(s.x,s.y,2,0,7);tx.fill();next.push(s);}}
+  sparks=next;tx.globalAlpha=1;
+  requestAnimationFrame(tdraw);
+})();
 
-/* Text effects */
-function scramble(el,final){const ch="!<>-_\\/[]{}=+*^?#";let f=0;const tot=final.length*4;
-  (function tick(){f++;el.textContent=final.split("").map((c,i)=>i<f/3?c:ch[Math.random()*ch.length|0]).join("");
-    f<tot?requestAnimationFrame(tick):el.textContent=final})()}
-function typewrite(el,text){let i=0;(function t(){if(i<=text.length){el.textContent=text.slice(0,i++);setTimeout(t,35)}})()}
-function countUp(el,target){let c=0;const step=Math.max(1,Math.ceil(target/40));
+function scramble(el,final){var ch="!<>-_\\/[]{}=+*^?#",f=0,tot=final.length*4;
+  (function tick(){f++;var out="";
+    for(var i=0;i<final.length;i++)out+=i<f/3?final[i]:ch[Math.floor(Math.random()*ch.length)];
+    el.textContent=out;
+    if(f<tot)requestAnimationFrame(tick);else el.textContent=final;})();}
+function countUp(el,target){var c=0,step=Math.max(1,Math.ceil((target||0)/40));
   (function g(){c=Math.min(target,c+step);el.textContent=c;if(c<target)requestAnimationFrame(g)})()}
 
-/* Scroll reveal */
-const io=new IntersectionObserver(es=>es.forEach(e=>{
-  if(!e.isIntersecting)return;
-  e.target.classList.add("revealed");
-  e.target.querySelectorAll(".fill").forEach(f=>f.style.width=f.dataset.w+"%");
-  io.unobserve(e.target);
-}),{threshold:.15});
-document.querySelectorAll(".tl-item,.glass").forEach(el=>io.observe(el));
+var io=new IntersectionObserver(function(entries){
+  for(var i=0;i<entries.length;i++){var e=entries[i];
+    if(!e.isIntersecting)continue;
+    e.target.classList.add("revealed");
+    var fills=e.target.querySelectorAll(".fill");
+    for(var j=0;j<fills.length;j++)fills[j].style.width=fills[j].getAttribute("data-w")+"%";
+    io.unobserve(e.target);}
+},{threshold:.15});
+var revealables=document.querySelectorAll(".tl-item,.glass");
+for(var ri=0;ri<revealables.length;ri++)io.observe(revealables[ri]);
 
-/* GitHub data */
-fetch(`https://api.github.com/users/${USER}`).then(r=>r.json()).then(u=>{
-  scramble(document.getElementById("name"),(u.name||USER).toUpperCase());
-  typewrite(document.getElementById("bio"),u.bio||"Building Kotlin APKs, JS web automation & Python tools.");
-  countUp(document.getElementById("stat-repos"),u.public_repos);
-  countUp(document.getElementById("stat-followers"),u.followers);
-  countUp(document.getElementById("stat-following"),u.following);
-});
-fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=updated`).then(r=>r.json()).then(repos=>{
-  const langs=new Set(repos.map(r=>r.language).filter(Boolean));
-  countUp(document.getElementById("stat-lang"),langs.size);
-  const grid=document.getElementById("repo-grid");
-  const vis=repos.filter(r=>!r.fork&&!isHidden(r.name))
-    .sort((a,b)=>b.stargazers_count-a.stargazers_count||new Date(b.pushed_at)-new Date(a.pushed_at));
-  if(!vis.length){grid.innerHTML='<p class="loading">No public repositories yet.</p>';return}
-  grid.innerHTML=vis.map(r=>`<a class="card" href="${r.html_url}" target="_blank">
-    <h3>${r.name}</h3><p>${r.description||"No description."}</p>
-    <div class="meta">${r.language?`<span><span class="lang-dot" style="background:${LANG_COLORS[r.language]||"#8b949e"}"></span>${r.language}</span>`:""}
-    <span>⭐ ${r.stargazers_count}</span><span>🍴 ${r.forks_count}</span></div></a>`).join("");
-  document.querySelectorAll(".card").forEach((c,i)=>{
-    c.style.transitionDelay=(i%3)*.08+"s";io.observe(c);
-    c.addEventListener("mousemove",ev=>{
-      const b=c.getBoundingClientRect(),px=(ev.clientX-b.left)/b.width,py=(ev.clientY-b.top)/b.height;
-      c.style.transform=`rotateY(${(px-.5)*10}deg) rotateX(${(.5-py)*10}deg)`;
-      c.style.setProperty("--mx",ev.clientX-b.left+"px");c.style.setProperty("--my",ev.clientY-b.top+"px");});
-    c.addEventListener("mouseleave",()=>c.style.transform="");
-  });
-}).catch(()=>{document.getElementById("repo-grid").innerHTML='<p class="loading">Could not load repositories.</p>'});
+/* github data */
+try{
+  fetch("https://api.github.com/users/"+USER).then(function(r){return r.json()}).then(function(u){
+    if(!u)return;
+    scramble($("name"),(u.name||USER).toUpperCase());
+    countUp($("stat-repos"),u.public_repos||0);
+    countUp($("stat-followers"),u.followers||0);
+    countUp($("stat-following"),u.following||0);
+  }).catch(function(){});
+  fetch("https://api.github.com/users/"+USER+"/repos?per_page=100&sort=updated").then(function(r){return r.json()}).then(function(repos){
+    if(!repos||!repos.length){$("repo-grid").innerHTML='<p class="loading">No public repositories yet.</p>';return}
+    var langs={},i;
+    for(i=0;i<repos.length;i++)if(repos[i].language)langs[repos[i].language]=1;
+    countUp($("stat-lang"),Object.keys(langs).length);
+    var vis=[];
+    for(i=0;i<repos.length;i++){var r=repos[i];if(!r.fork&&!isHidden(r.name))vis.push(r)}
+    vis.sort(function(a,b){return (b.stargazers_count-a.stargazers_count)||(new Date(b.pushed_at)-new Date(a.pushed_at))});
+    var html="";
+    for(i=0;i<vis.length;i++){var rp=vis[i];
+      html+='<a class="card" href="'+rp.html_url+'" target="_blank"><h3>'+rp.name+'</h3>'+
+        '<p>'+(rp.description||"No description.")+'</p><div class="meta">'+
+        (rp.language?'<span><span class="lang-dot" style="background:'+(LANG_COLORS[rp.language]||"#8b949e")+'"></span>'+rp.language+'</span>':"")+
+        '<span>⭐ '+rp.stargazers_count+'</span><span>🍴 '+rp.forks_count+'</span></div></a>';}
+    $("repo-grid").innerHTML=html;
+    var cards=document.querySelectorAll(".card");
+    for(i=0;i<cards.length;i++){(function(c,idx){
+      c.style.transitionDelay=((idx%3)*.08)+"s";io.observe(c);
+      c.addEventListener("mousemove",function(ev){
+        var b=c.getBoundingClientRect(),px=(ev.clientX-b.left)/b.width,py=(ev.clientY-b.top)/b.height;
+        c.style.transform="rotateY("+((px-.5)*10)+"deg) rotateX("+((.5-py)*10)+"deg)";
+        c.style.setProperty("--mx",(ev.clientX-b.left)+"px");c.style.setProperty("--my",(ev.clientY-b.top)+"px");});
+      c.addEventListener("mouseleave",function(){c.style.transform=""});
+    })(cards[i],i);}
+  }).catch(function(){$("repo-grid").innerHTML='<p class="loading">Could not load repositories.</p>'});
+}catch(e){}
 
-/* ============ DOCKED TERMINAL ============ */
-const tbody=document.getElementById("t-body"),tinput=document.getElementById("t-input");
-function tprint(s,cls){const d=document.createElement("div");if(cls)d.className=cls;d.textContent=s;tbody.appendChild(d);tbody.scrollTop=tbody.scrollHeight}
+/* ================= TERMINAL ================= */
+var tbody=$("tbody"),tinput=$("tinput");
+var visits=1;
+try{visits=(parseInt(localStorage.getItem("visits"),10)||0)+1;localStorage.setItem("visits",visits)}catch(e){}
+function tprint(s,cls){var d=document.createElement("div");if(cls)d.className=cls;d.textContent=s;
+  tbody.appendChild(d);tbody.scrollTop=tbody.scrollHeight;}
+var hour=new Date().getHours();
+var bootLines=["GRUB 2.12 … OK","starting Ubuntu 24.04 LTS …","mounting /dev/curiosity … OK","loading kotlin-runtime … OK","starting web-automation-daemon … OK","python3 --version → 3.12 ✔"];
+if(hour>=23||hour<5)bootLines.push("it's late. respect the grind. 🌙");
+bootLines.push(visits>1?"welcome back. visit #"+visits+".":"welcome, visitor. type 'help' to begin.","");
+var bi=0;
+(function bootSeq(){if(bi<bootLines.length){tprint(bootLines[bi++],"dim");setTimeout(bootSeq,280)}})();
 
-// Fake boot sequence
-const boot=["BIOS v3.14 … OK","mounting /dev/curiosity … OK","loading kotlin-runtime … OK","starting web-automation-daemon … OK","python3 --version → 3.12 ✔","welcome, visitor. type 'help' to begin.",""];
-let bi=0;(function bootSeq(){if(bi<boot.length){tprint(boot[bi++],"dim");setTimeout(bootSeq,300)}else tinput.focus()})();
+var sudoStep=false,vimMode=false,cmdHistory=[],histIdx=-1,matrixOn=false;
+var coinTotal=0;
+try{coinTotal=parseInt(localStorage.getItem("coins"),10)||0}catch(e){}
+function renderCoins(){$("coins").textContent=coinTotal;if(coinTotal>0)$("coin-hud").classList.add("show")}
+renderCoins();
+function addCoin(n){n=n||1;coinTotal+=n;
+  try{localStorage.setItem("coins",coinTotal)}catch(e){}
+  renderCoins();
+  if(coinTotal===10||coinTotal===25||coinTotal===50)confetti(70);}
+function uptime(){var s=Math.floor((Date.now()-T0)/1000);return Math.floor(s/60)+"m "+(s%60)+"s"}
 
-let sudoStep=false,cmdHistory=[],histIdx=-1;
-tinput.addEventListener("keydown",e=>{
-  if(e.key==="ArrowUp"){if(histIdx<cmdHistory.length-1)histIdx++;tinput.value=cmdHistory[cmdHistory.length-1-histIdx]||"";e.preventDefault();return}
-  if(e.key==="ArrowDown"){if(histIdx>0){histIdx--;tinput.value=cmdHistory[cmdHistory.length-1-histIdx]}else{histIdx=-1;tinput.value=""}e.preventDefault();return}
-  if(e.key!=="Enter")return;
-  const cmd=tinput.value.trim().toLowerCase();tinput.value="";histIdx=-1;
-  if(cmd)cmdHistory.push(cmd);
-  tprint("visitor@yitz890:~$ "+cmd);
-  if(!cmd)return;
+var FORT=["the best error message is the one you never see.","gradle sync will finish on the second try. probably.","automation is just laziness with a business plan.","every APK starts as a blank MainActivity.","the TCL Flip 2 is unironically a great device."];
+var JOKES=["why do programmers prefer dark mode? because light attracts bugs.","there are 10 types of people: those who read binary and those who don't.","my Python script works. I have no idea why. send help.","I told GroupMe a UDP joke but I'm not sure it got it."];
+var BALL=["yes.","no.","maybe.","ask again later.","absolutely.","the compiler says no.","404: answer not found."];
+
+function runCommand(cmd){
+  cmd=cmd.trim();if(!cmd)return;
+  tprint("visitor@ubuntu:~$ "+cmd);
+  var lc=cmd.toLowerCase();
+  if(vimMode&&lc!==":q!"){tprint("-- INSERT -- …you are still in vim. (:q! to leave)");return}
+  if(lc===":q!"){vimMode=false;$("vimnote").style.display="none";tprint("you escaped vim. legendary. 🏆");addCoin(2);return}
   if(sudoStep){sudoStep=false;
-    if(cmd==="yitz"){tprint("ACCESS GRANTED. sudo powers unlocked. 🔓");return}
-    tprint("wrong password. hint: it's the username. 😏");return}
-  const R={
-    help:"commands:\n  about, stack, repos, skills\n  apk, automate, tools\n  sudo, hack, matrix, party, coffee\n  cowsay <text>, fortune, game, neofetch\n  clear, exit",
-    about:"Yitz — builds Kotlin APKs 🤖, JS web automation for Windows 🌐, and Python tools 🐍.",
-    stack:"Kotlin · JavaScript · Python · Windows automation",
-    repos:"scroll up, or hit the GitHub button. or press the shortcut: g",
-    skills:"problem solving: 99% · patience while gradle syncs: 8%",
-    apk:"🤖 the android pipeline:\n  idea → kotlin → gradle → signed APK → ship",
-    automate:"🌐 js automation, windows edition:\n  open browser → drive pages → scrape/click → profit",
-    tools:"🐍 python philosophy: one script, one job, zero clutter.",
-    duck:"🦆 QUACK.",
-    coffee:()=>{coffeeRain();return "☕ coffee incoming…"},
-    party:()=>{document.body.classList.toggle("party");return "🎉 toggled."},
-    matrix:()=>{matrixOn?matrixStop():matrixStart();return matrixOn?"wake up, neo…":"back to reality"},
-    neofetch:"        ██╗██╗   ██╗    yitz@windows\n        ██║╚██╗ ██╔╝    ─────────────\n        ██║ ╚████╔╝     OS: Windows 🪟\n   ██   ██║  ╚██╔╝      Shell: this site\n   ╚█████╔╝   ██║       Stack: Kotlin/JS/Python\n    ╚════╝    ╚═╝       Uptime: 100% of your visit",
-    fortune:()=>["the best error message is the one you never see.","gradle sync will finish on the second try. probably.","automation is just laziness with a business plan.","every APK starts as a blank MainActivity.","there is an easter egg you haven't found yet. 🥚"][Math.random()*5|0],
-    cowsay:()=>{const msg=cmd.slice(7).trim()||"moo";
-      return " "+"_".repeat(msg.length+2)+"\n< "+msg+" >\n "+"-".repeat(msg.length+2)+"\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||"},
-    sudo:"password required. (try: sudo, then the password)",
-    game:()=>{tprint("catch-the-dot! click it 5 times…");let n=0;
-      const d=document.createElement("div");
-      d.style.cssText="position:fixed;width:22px;height:22px;border-radius:50%;background:#ff6ec7;z-index:1001;cursor:pointer;box-shadow:0 0 15px #ff6ec7";
-      const move=()=>{d.style.left=Math.random()*85+5+"vw";d.style.top=Math.random()*85+5+"vh"};
-      move();document.body.appendChild(d);
-      d.onclick=()=>{if(++n>=5){d.remove();tprint("🏆 you win! +3 coins");addCoin(3)}else move()};
-      setTimeout(()=>d.remove(),15000);return ""},
-    hack:()=>{let i=0;const lines=["accessing mainframe…","bypassing firewall…","decrypting secrets…","ACCESS GRANTED ✔","…just kidding. it's a portfolio site 😄"];
-      const iv=setInterval(()=>{if(i<lines.length)tprint(lines[i++]);else clearInterval(iv)},500);return ""},
-    clear:()=>{tbody.innerHTML="";return ""},
-    exit:()=>"there is no escape. 🚪🚫",
-    "rm -rf /":"nice try. this filesystem is protected by vibes. 😌"
-  };
-  if(cmd==="sudo"){sudoStep=true;tprint("enter password:");return}
-  if(cmd.startsWith("cowsay")){tprint(R.cowsay());return}
-  const out=R[cmd];
-  tprint(typeof out==="function"?out():out??"unknown command. try 'help'.");
+    tprint(lc==="yitz"?"ACCESS GRANTED. sudo powers unlocked. 🔓":"wrong password. hint: it's the username. 😏");return;}
+  switch(lc){
+    case "help":tprint("commands:\n  about, stack, contact, repos, skills, status\n  apk, automate, tools, filter, mdm, tcl, groupme\n  neofetch, ls, ls -la, cat <file>, ping, date, history\n  whoami, uname, htop, adb, gradle, python, echo <text>\n  sudo, hack, matrix, party, coffee, theme, music, crt\n  cowsay <text>, fortune, joke, 8ball, roll, flip\n  game, vim, weather, clear, exit");return;
+    case "about":tprint("Yitz — Kotlin developer & Android tweaker 🤖.\nCreator of Windows Web Filter 🌐. Python tools 🐍. Ubuntu 🐧.");return;
+    case "stack":tprint("Kotlin · JavaScript · Python · Ubuntu");return;
+    case "contact":tprint("📧 890yitz@gmail.com · 🐙 github.com/Yitz890");return;
+    case "repos":tprint("scroll up to the projects grid. or press g to fly to the top.");return;
+    case "skills":tprint("problem solving: 99% · patience while gradle syncs: 8%");return;
+    case "status":tprint("uptime: "+uptime()+"\nvisit #: "+visits+"\ncoins: "+coinTotal+" 🪙\nvibes: immaculate");return;
+    case "apk":tprint("🤖 the android pipeline:\n  idea → kotlin → gradle → signed APK → ship");return;
+    case "automate":tprint("🌐 browser automation:\n  open page → drive it → scrape/click → profit");return;
+    case "tools":tprint("🐍 python philosophy: one script, one job, zero clutter.");return;
+    case "filter":tprint("🪟 Windows Web Filter\n   no account. no subscription. no outside service.\n   100% local. 100% yours.");return;
+    case "mdm":tprint("📱 Android MDM: managing fleets so you don't have to.");return;
+    case "tcl":tprint("📟 TCL Flip 2 detected.\n   [1][2][3]\n   [4][5][6]\n   [7][8][9]\n   keypad devices are real devices. fight me.");return;
+    case "groupme":tprint("💬 GroupMe expert status: certified.\n   yes, I've automated that too.");return;
+    case "duck":tprint("🦆 QUACK.");return;
+    case "ls":tprint("index.html   totally_normal_folder/   .bashrc   .secrets");return;
+    case "ls -la":tprint("drwxr-xr-x  .\ndrwxr-xr-x  ..\n-rw-r--r--  index.html\n-rw-r--r--  .bashrc\n-rw-------  .secrets   (nice try)\ndrwxr-xr-x  totally_normal_folder/");return;
+    case "ping":tprint("PONG 🏓 (0.042 ms)");return;
+    case "date":tprint(new Date().toString());return;
+    case "history":tprint(cmdHistory.slice(0,-1).join("\n")||"(empty)");return;
+    case "whoami":tprint("visitor (soon: fan)");return;
+    case "uname":case "uname -a":tprint("Linux yitz890.github.io 6.8.0-yitz #1 SMP PRETTY CURLED x86_64 GNU/Linux");return;
+    case "htop":tprint("  PID  CPU%  MEM%  COMMAND\n    1  0.0   0.4   systemd\n  420  4.2   6.9   vibe-daemon\n  890 90.0  12.0   gradle (always)\n 1337  0.1   0.1   easter-egg-guard");return;
+    case "adb":case "adb devices":tprint("List of devices attached\nTCL_Flip_2\tdevice\nkeypad_emulator\tdevice");return;
+    case "gradle":tprint("> Task :assembleRelease\nBUILD SUCCESSFUL in 42s\n(only took 3 coffee breaks)");return;
+    case "python":tprint(">>> import antigravity\n>>> # you're floating now. welcome.");return;
+    case "cd":case "cd /":tprint("/ (you never left)");return;
+    case "weather":tprint("look outside. or don't — keep coding. 🌧️→💻");return;
+    case "gg":tprint("gg wp 🤝");return;
+    case "f":tprint("🫡 f");return;
+    case "fortune":tprint(FORT[Math.floor(Math.random()*FORT.length)]);return;
+    case "joke":tprint(JOKES[Math.floor(Math.random()*JOKES.length)]);return;
+    case "8ball":tprint(BALL[Math.floor(Math.random()*BALL.length)]);return;
+    case "roll":
+      var n=1+Math.floor(Math.random()*20);
+      if(n===20){confetti(40);tprint("🎲 NATURAL 20!! critical hit!")}
+      else tprint("🎲 you rolled a "+n+".");return;
+    case "flip":
+      var h=Math.random()<.5;if(h)addCoin();
+      tprint(h?"🪙 heads! (+1 coin)":"🪙 tails.");return;
+    case "neofetch":
+      tprint("         _              visitor@ubuntu\n     ---(_)            ─────────────────\n _/  ---  \\            OS: Ubuntu 24.04 LTS\n(_) |   |              Host: yitz890.github.io\n  \\  --- _/            Shell: this-site 4.0\n     ---(_)            Stack: Kotlin / JS / Python\n                       Device: TCL Flip 2 (somehow)\n                       Uptime: "+uptime());return;
+    case "coffee":coffeeRain();tprint("☕ coffee incoming…");return;
+    case "party":document.body.classList.toggle("party");tprint("🎉 toggled.");return;
+    case "matrix":if(matrixOn)matrixStop();else matrixStart();tprint(matrixOn?"wake up, neo…":"back to reality");return;
+    case "music":playScore();tprint("♪ dramatic_score.mp3 — now playing");return;
+    case "crt":document.body.classList.toggle("crt-on");tprint("📺 CRT mode toggled.");return;
+    case "theme":cycleTheme();tprint("🎨 theme shifted.");return;
+    case "vim":vimMode=true;$("vimnote").style.display="block";tprint("inserting you into vim. good luck getting out. 🙂");return;
+    case "sudo":sudoStep=true;tprint("enter password:");return;
+    case "sudo apt update":tprint("Hit:1 universe\nHit:2 multiverse\nReading package lists… Done\n(nothing to upgrade. you're perfect.)");return;
+    case "game":startDotGame();return;
+    case "hack":
+      var hi=0,hlines=["accessing mainframe…","bypassing firewall…","decrypting secrets…","ACCESS GRANTED ✔","…just kidding. it's a portfolio site 😄"];
+      var hiv=setInterval(function(){if(hi<hlines.length)tprint(hlines[hi++]);else clearInterval(hiv)},500);return;
+    case "clear":tbody.innerHTML="";return;
+    case "exit":tprint("there is no escape. 🚪🚫");return;
+    case "rm -rf /":tprint("nice try. this filesystem is protected by vibes. 😌");return;
+    case "sudo make me a sandwich":tprint("okay. 🥪");return;
+    case "apt install social-life":tprint("E: unable to locate package social-life");return;
+  }
+  if(lc.indexOf("cowsay")===0){
+    var msg=cmd.slice(6).trim()||"moo";
+    tprint(" "+"_".repeat(msg.length+2)+"\n< "+msg+" >\n "+"-".repeat(msg.length+2)+"\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||");return;}
+  if(lc.indexOf("cat ")===0){
+    tprint(lc==="cat .secrets"?"[sudo] password for visitor: nice try. 🔒":"cat: "+cmd.slice(4)+": no such file");return;}
+  if(lc.indexOf("echo ")===0){tprint(cmd.slice(5));return;}
+  tprint("command not found. try 'help'.");
+}
+function startDotGame(){
+  tprint("catch-the-dot! click it 5 times…");
+  var n=0,d=document.createElement("div");
+  d.style.cssText="position:fixed;width:22px;height:22px;border-radius:50%;background:#ff6ec7;z-index:1001;cursor:pointer;box-shadow:0 0 15px #ff6ec7";
+  function move(){d.style.left=(Math.random()*85+5)+"vw";d.style.top=(Math.random()*85+5)+"vh"}
+  move();document.body.appendChild(d);
+  d.onclick=function(){if(++n>=5){if(d.parentNode)d.parentNode.removeChild(d);tprint("🏆 you win! +3 coins");addCoin(3)}else move()};
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},15000);
+}
+tinput.addEventListener("keydown",function(e){
+  if(e.key==="ArrowUp"){if(histIdx<cmdHistory.length-1)histIdx++;
+    tinput.value=cmdHistory[cmdHistory.length-1-histIdx]||"";e.preventDefault();return}
+  if(e.key==="ArrowDown"){if(histIdx>0){histIdx--;tinput.value=cmdHistory[cmdHistory.length-1-histIdx]}
+    else{histIdx=-1;tinput.value=""}e.preventDefault();return}
+  if(e.key!=="Enter")return;
+  var cmd=tinput.value;tinput.value="";histIdx=-1;
+  if(cmd.trim())cmdHistory.push(cmd.trim());
+  runCommand(cmd);
 });
-// focus terminal on click
-document.getElementById("terminal").addEventListener("click",()=>tinput.focus());
+$("terminal").addEventListener("click",function(){tinput.focus()});
+$("terminal").addEventListener("contextmenu",function(e){e.preventDefault();tprint("right-click? in MY terminal? bold.","dim")});
+$("td-red").addEventListener("click",function(){tbody.innerHTML=""});
+$("td-yellow").addEventListener("click",function(){document.body.classList.toggle("party")});
+$("td-green").addEventListener("click",function(){if(matrixOn)matrixStop();else matrixStart()});
 
-/* ============ THE SECRET LAYER 🤫 ============ */
-let coinTotal=0;
-function addCoin(n=1){coinTotal+=n;document.getElementById("coins").textContent=coinTotal;
-  document.getElementById("coin-hud").classList.add("show");
-  if(coinTotal===10)confetti(60);}
-function confetti(n,em=["✨","⭐","💜","🎉","🌟","🐤"]){
-  for(let i=0;i<n;i++){const el=document.createElement("div");el.className="confetti";
-    el.textContent=em[Math.random()*em.length|0];el.style.left=Math.random()*100+"vw";
-    el.style.animationDuration=2+Math.random()*3+"s";document.body.appendChild(el);
-    setTimeout(()=>el.remove(),5500);}}
-function coffeeRain(){confetti(30,["☕","☕","🍵","☕"])}
+var THEMES=[
+  {a1:"#58a6ff",a2:"#a371f7",a3:"#ff6ec7"},
+  {a1:"#3ef2c3",a2:"#58a6ff",a3:"#ffd166"},
+  {a1:"#ff6ec7",a2:"#ff9e64",a3:"#ffd166"},
+  {a1:"#7ee787",a2:"#3ef2c3",a3:"#58a6ff"}];
+var themeIdx=0;
+function cycleTheme(){themeIdx=(themeIdx+1)%THEMES.length;var t=THEMES[themeIdx];
+  var r=document.documentElement.style;
+  r.setProperty("--a1",t.a1);r.setProperty("--a2",t.a2);r.setProperty("--a3",t.a3);}
 
-// Coins appear while scrolling
-addEventListener("scroll",()=>{if(Math.random()<.02&&!document.querySelector(".coin")){
-  const c=document.createElement("div");c.className="coin";c.textContent="🪙";
-  c.style.left=Math.random()*85+5+"vw";c.style.top=scrollY+Math.random()*innerHeight*.7+100+"px";
-  document.body.appendChild(c);c.onclick=()=>{c.remove();addCoin()};
-  setTimeout(()=>c.remove(),6000);}});
+/* ===== invisible layer ===== */
+addEventListener("scroll",function(){
+  if(Math.random()<.02&&!document.querySelector(".coin")){
+    var c=document.createElement("div");c.className="coin";c.textContent="🪙";
+    c.style.left=(Math.random()*85+5)+"vw";c.style.top=(scrollY+Math.random()*innerHeight*.7+100)+"px";
+    document.body.appendChild(c);
+    c.onclick=function(){if(c.parentNode)c.parentNode.removeChild(c);addCoin()};
+    setTimeout(function(){if(c.parentNode)c.parentNode.removeChild(c)},6000);}
+});
 
-// Avatar: 7x confetti, 21x party, 42x the answer
-let ac=0;
-document.getElementById("avatar").addEventListener("click",()=>{ac++;
-  const av=document.getElementById("avatar");av.classList.remove("spin");void av.offsetWidth;av.classList.add("spin");
-  if(ac===7)confetti(50);if(ac===21)document.body.classList.toggle("party");
-  if(ac===42){confetti(100,["🌌","4","2","✨"]);tprint("42. you found the answer to everything.", "dim")}});
+var ac=0,lpTimer,av=$("avatar");
+av.addEventListener("click",function(){ac++;
+  av.classList.remove("spin");void av.offsetWidth;av.classList.add("spin");
+  if(ac===7)confetti(50);
+  if(ac===21)document.body.classList.toggle("party");
+  if(ac===42){confetti(100,["🌌","4","2","✨"]);tprint("42. you found the answer to everything.","dim")}});
+av.addEventListener("pointerdown",function(){lpTimer=setTimeout(function(){confetti(60,["🫳","✨","💫"]);addCoin(2)},1500)});
+av.addEventListener("pointerup",function(){clearTimeout(lpTimer)});
+av.addEventListener("pointerleave",function(){clearTimeout(lpTimer)});
+av.addEventListener("contextmenu",function(e){e.preventDefault();confetti(15,["🌀"])});
 
-// Skill bars: click to overcharge to 100%+
-document.querySelectorAll(".skill").forEach(s=>s.addEventListener("click",function(){
-  const f=this.querySelector(".fill"),r=this.querySelector(".row span:last-child");
-  if(f.style.width!=="137%"){f.style.width="137%";r.textContent="137%?!";addCoin()}
-  else{f.style.width=f.dataset.w+"%";r.textContent=f.dataset.w+"%"}}));
+/* orbs are clickable now */
+var orbHues=["#58a6ff","#a371f7","#ff6ec7","#3ef2c3","#ffd166","#7ee787"];
+var orbs=document.querySelectorAll(".orb");
+for(var oi=0;oi<orbs.length;oi++){(function(o,idx){
+  var ci=idx;
+  o.addEventListener("click",function(){ci=(ci+1)%orbHues.length;
+    o.style.background=orbHues[ci];addCoin()});
+})(orbs[oi],oi);}
 
-// Double-click sparkle burst
-addEventListener("dblclick",e=>{for(let i=0;i<6;i++){const s=document.createElement("div");
-  s.className="confetti";s.textContent="✨";s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";
-  s.style.animationDuration="1s";document.body.appendChild(s);setTimeout(()=>s.remove(),1200)}});
+/* total clicks achievement */
+var gClicks=0;
+addEventListener("click",function(){if(++gClicks===25){confetti(35);addCoin(5)}});
 
-// Title glitch every 5 clicks
-document.getElementById("name").addEventListener("click",function(){
-  if(++this.dataset.c%5===0){this.style.textShadow="3px 0 #ff6ec7,-3px 0 #3ef2c3";
-    setTimeout(()=>this.style.textShadow="",900)}});
+/* GitHub button rapid clicks */
+var ghClicks=0,ghTimer=null;
+$("ghbtn").addEventListener("click",function(){ghClicks++;
+  clearTimeout(ghTimer);ghTimer=setTimeout(function(){ghClicks=0},1500);
+  if(ghClicks===3){confetti(25,["🐙"]);ghClicks=0}});
 
-// Footer dot → invert
-document.querySelector(".secret-dot").addEventListener("click",()=>{
+/* long-press the big name */
+var nameLP=null,nameEl=$("name"),nameClicks=0;
+nameEl.addEventListener("pointerdown",function(){
+  nameLP=setTimeout(function(){nameEl.style.animation="gm 1s linear infinite";
+    setTimeout(function(){nameEl.style.animation=""},4000)},1200)});
+nameEl.addEventListener("pointerup",function(){clearTimeout(nameLP)});
+nameEl.addEventListener("click",function(){nameClicks++;
+  if(nameClicks%5===0){nameEl.style.textShadow="3px 0 #ff6ec7,-3px 0 #3ef2c3";
+    setTimeout(function(){nameEl.style.textShadow=""},900)}});
+
+var skills=document.querySelectorAll(".skill");
+for(var si=0;si<skills.length;si++){(function(s){
+  s.addEventListener("click",function(){
+    var f=s.querySelector(".fill"),r=s.querySelector(".row span:last-child");
+    if(f.style.width!=="137%"){f.style.width="137%";r.textContent="137%?!";addCoin()}
+    else{f.style.width=f.getAttribute("data-w")+"%";r.textContent=f.getAttribute("data-w")+"%"}});
+})(skills[si]);}
+
+addEventListener("dblclick",function(e){for(var i=0;i<6;i++){(function(){
+  var s=document.createElement("div");s.className="confetti";s.textContent="✨";
+  s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";s.style.animationDuration="1s";
+  document.body.appendChild(s);setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},1200);})()}});
+
+document.querySelector(".secret-dot").addEventListener("click",function(){
   document.documentElement.style.filter=document.documentElement.style.filter?"":"invert(1) hue-rotate(180deg)"});
+var yc=0,yearEl=$("year");
+yearEl.addEventListener("click",function(){yearEl.textContent=[3000,1970,2077,1,2026][yc++%5]});
 
-// Sneaky tab title
-const realTitle=document.title;
-addEventListener("blur",()=>document.title="👀 come back!");
-addEventListener("focus",()=>document.title=realTitle);
+var realTitle=document.title;
+addEventListener("blur",function(){document.title="👀 come back!"});
+addEventListener("focus",function(){document.title=realTitle});
 
-// Idle chick
-let idleT;const wanderer=document.getElementById("wanderer");
+var idleT,wanderer=$("wanderer");
 function resetIdle(){clearTimeout(idleT);
-  idleT=setTimeout(()=>{wanderer.style.display="block";
-    wanderer.style.left=Math.random()*80+10+"vw";wanderer.style.top=Math.random()*70+15+"vh";
-    let hops=0;const hop=setInterval(()=>{wanderer.style.left=Math.random()*80+10+"vw";
-      wanderer.style.top=Math.random()*70+15+"vh";if(++hops>6){clearInterval(hop);wanderer.style.display="none"}},1600)},25000)}
-resetIdle();["mousemove","keydown","scroll"].forEach(ev=>addEventListener(ev,resetIdle));
-wanderer.addEventListener("click",()=>{wanderer.style.display="none";confetti(35);addCoin(2)});
+  idleT=setTimeout(function(){wanderer.style.display="block";
+    wanderer.style.left=(Math.random()*80+10)+"vw";wanderer.style.top=(Math.random()*70+15)+"vh";
+    var hops=0,hop=setInterval(function(){wanderer.style.left=(Math.random()*80+10)+"vw";
+      wanderer.style.top=(Math.random()*70+15)+"vh";
+      if(++hops>6){clearInterval(hop);wanderer.style.display="none"}},1600)},25000)}
+resetIdle();
+addEventListener("mousemove",resetIdle);addEventListener("scroll",resetIdle);
+wanderer.addEventListener("click",function(){wanderer.style.display="none";confetti(35);addCoin(2)});
 
-// Matrix rain
-const mc=document.getElementById("matrix"),mx=mc.getContext("2d");let matrixOn=false,drops;
+/* matrix rain */
+var mc=$("matrix"),mmx=mc.getContext("2d"),drops=[];
 function matrixStart(){mc.style.display="block";mc.width=innerWidth;mc.height=innerHeight;
-  drops=Array(mc.width/16|0).fill(1);matrixOn=true;
+  drops=[];for(var i=0;i<Math.floor(mc.width/16);i++)drops.push(1);
+  matrixOn=true;
   (function md(){if(!matrixOn)return;
-    mx.fillStyle="rgba(5,6,15,.08)";mx.fillRect(0,0,mc.width,mc.height);
-    mx.fillStyle="#3ef2c3";mx.font="15px monospace";
-    drops.forEach((y,i)=>{mx.fillText("アイウエオ0123456789$#"[Math.random()*20|0],i*16,y*16);
-      if(y*16>mc.height&&Math.random()>.975)drops[i]=0;drops[i]++});
-    requestAnimationFrame(md)})()}
-function matrixStop(){matrixOn=false;mc.style.display="none";mx.clearRect(0,0,mc.width,mc.height)}
+    mmx.fillStyle="rgba(5,6,15,.08)";mmx.fillRect(0,0,mc.width,mc.height);
+    mmx.fillStyle="#3ef2c3";mmx.font="15px monospace";
+    for(var i=0;i<drops.length;i++){
+      mmx.fillText("アイウエオ0123456789$#".charAt(Math.floor(Math.random()*20)),i*16,drops[i]*16);
+      if(drops[i]*16>mc.height&&Math.random()>.975)drops[i]=0;drops[i]++;}
+    requestAnimationFrame(md)})();}
+function matrixStop(){matrixOn=false;mc.style.display="none";mmx.clearRect(0,0,mc.width,mc.height)}
 
-// Keyboard secrets (ignored while typing in terminal)
-const KONAMI=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
-let kIdx=0,buf="";
-addEventListener("keydown",e=>{
+/* ===== typed-word layer (many styles) ===== */
+var WORDS={
+  duck:function(){confetti(40,["🦆"])},
+  kotlin:function(){confetti(30,["🤖","💚","🤖"])},
+  python:function(){confetti(30,["🐍","💛","🐍"])},
+  ubuntu:function(){confetti(30,["🐧","🟠","🐧"])},
+  linux:function(){confetti(30,["🐧","🟠","🐧"])},
+  arch:function(){confetti(20,["🐧"])},
+  windows:function(){document.body.classList.add("shake");setTimeout(function(){document.body.classList.remove("shake")},450)},
+  automate:function(){confetti(30,["⚙️","🤖","⚙️"])},
+  secret:function(){confetti(30)},
+  coffee:function(){coffeeRain()},
+  gg:function(){confetti(15,["🤝"])},
+  hello:function(){confetti(20,["👋"])},
+  hi:function(){confetti(20,["👋"])},
+  sorry:function(){confetti(20,["🙏"])},
+  please:function(){confetti(20,["🥺"])},
+  flip:function(){document.body.classList.add("flipped");setTimeout(function(){document.body.classList.remove("flipped")},3200)},
+  tiny:function(){var m=$("main");m.classList.add("tiny");setTimeout(function(){m.classList.remove("tiny")},3000)},
+  giant:function(){nameEl.style.fontSize="clamp(4rem,14vw,9rem)";setTimeout(function(){nameEl.style.fontSize=""},3000)},
+  snow:function(){confetti(50,["❄️","🌨️","❄️"])},
+  fire:function(){confetti(40,["🔥","🔥","🧯"])},
+  rain:function(){confetti(50,["💧","🌧️","💧"])},
+  pizza:function(){confetti(35,["🍕"])},
+  money:function(){confetti(40,["💸","💰","🤑"])},
+  love:function(){confetti(35,["❤️","💜","💙"])},
+  cat:function(){spawnWalker("🐈")},
+  dog:function(){spawnWalker("🐕")},
+  crab:function(){spawnWalker("🦀")},
+  ufo:function(){spawnFlyer("🛸")},
+  plane:function(){spawnFlyer("✈️")},
+  dragon:function(){spawnFlyer("🐉")},
+  boom:function(){$("flash").classList.add("boom");$("shock").classList.add("boom");confetti(50,["💥","🔥","💥"])},
+  time:function(){showClock()},
+  hackme:function(){glitchPage()},
+  tcl:function(){spawnWalker("📟")},
+  groupme:function(){confetti(25,["💬"])},
+  filter:function(){confetti(25,["🪟","🛡️"])},
+  mdm:function(){confetti(25,["📱"])},
+  matrix:function(){if(matrixOn)matrixStop();else matrixStart()},
+  party:function(){document.body.classList.toggle("party")}
+};
+var KONAMI=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
+var kIdx=0,buf="",hCount=0,hTimer;
+addEventListener("keydown",function(e){
   if(document.activeElement===tinput)return;
+  if(vimMode){$("vimnote").style.display="block";return}
   if(e.key==="g"&&!e.ctrlKey&&!e.metaKey){scrollTo({top:0,behavior:"smooth"});return}
+  if(e.key==="h"){clearTimeout(hTimer);hCount++;hTimer=setTimeout(function(){hCount=0},1200);
+    if(hCount===5){hCount=0;confetti(20,["👋"])}}
   kIdx=e.key===KONAMI[kIdx]?kIdx+1:(e.key===KONAMI[0]?1:0);
   if(kIdx===KONAMI.length){kIdx=0;confetti(90);document.body.classList.toggle("party")}
   buf=(buf+e.key.toLowerCase()).slice(-24);
-  if(buf.includes("secret"))confetti(30);
-  if(buf.includes("duck"))confetti(40);
-  if(buf.includes("coffee"))coffeeRain();
-  if(buf.includes("kotlin"))confetti(30,["🤖","💚","🤖"]);
-  if(buf.includes("python"))confetti(30,["🐍","💛","🐍"]);
-  if(buf.includes("automate"))confetti(30,["⚙️","🤖","⚙️"]);
-  if(buf.includes("matrix")){matrixOn?matrixStop():matrixStart();buf=""}
-  if(buf.includes("party"))document.body.classList.toggle("party");
-  if(buf.includes("shake")){document.body.classList.add("shake");setTimeout(()=>document.body.classList.remove("shake"),450)}
+  for(var w in WORDS){if(buf.indexOf(w)>-1){WORDS[w]();buf="";break}}
 });
 
-console.log("%c⚡ you found the hidden layer. respect. 🫡","font-size:16px;color:#a371f7;font-weight:bold");
-console.log("%ctry: konami code · 'kotlin' · 'python' · 'automate' · terminal: cowsay / fortune / neofetch / game · avatar ×42 · collect 10 coins","color:#8b949e");
+if(Math.random()<.07)confetti(25);
+})();
 </script>
 </body>
 </html>
